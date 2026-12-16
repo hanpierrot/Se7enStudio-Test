@@ -15,6 +15,12 @@ public class GameManager : MonoBehaviour
     public GameState State { get; private set; } = GameState.Playing;
     public event Action<GameState> StateChanged;
 
+    public RunTimer Timer { get; private set; }
+
+    ScreenFader fader;
+    bool reloading;
+    float FadeDuration => config != null ? config.Flow.FadeDuration : 0f;
+
     /// <summary>Kết thúc ván. Chỉ lần đầu có hiệu lực.</summary>
     public bool EndGame(GameState result)
     {
@@ -24,7 +30,12 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
-    public void ReloadScene() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    public void ReloadScene()
+    {
+        if (reloading) return;
+        reloading = true;
+        fader.FadeOut(FadeDuration, () => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
+    }
 
     void Awake()
     {
@@ -37,7 +48,12 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
         if (config == null) Debug.LogError("GameManager chưa được gán GameConfig.", this);
+        fader = gameObject.AddComponent<ScreenFader>();
+        // Gắn trước khi UI đăng ký sự kiện, để kỷ lục được tính trước khi bảng đọc nó
+        Timer = gameObject.AddComponent<RunTimer>();
     }
+
+    void Start() => fader.FadeIn(FadeDuration);
 
     void OnDestroy()
     {

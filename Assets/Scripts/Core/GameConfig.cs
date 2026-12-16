@@ -52,6 +52,8 @@ public class GameConfig : ScriptableObject
         [SerializeField] float maxPitch = 60f;
         [SerializeField, Min(0f), Tooltip("Bán kính chống xuyên tường")] float collisionRadius = 0.25f;
         [SerializeField, Min(0f), Tooltip("Tốc độ lùi ra sau khi hết bị che")] float zoomOutSpeed = 8f;
+        [SerializeField, Min(0f), Tooltip("Độ rung khi gỗ đổ, thanh rụng")] float shakeStrength = 0.15f;
+        [SerializeField, Min(0f)] float shakeDuration = 0.3f;
 
         public float Distance => distance;
         public float PivotHeight => pivotHeight;
@@ -60,6 +62,8 @@ public class GameConfig : ScriptableObject
         public float MaxPitch => maxPitch;
         public float CollisionRadius => collisionRadius;
         public float ZoomOutSpeed => zoomOutSpeed;
+        public float ShakeStrength => shakeStrength;
+        public float ShakeDuration => shakeDuration;
     }
 
     [Serializable]
@@ -105,7 +109,9 @@ public class GameConfig : ScriptableObject
     public class FlowSettings
     {
         [SerializeField, Min(0f), Tooltip("Chờ trước khi hiện bảng khi chết")] float deathPanelDelay = 1.2f;
+        [SerializeField, Min(0f), Tooltip("Thời gian mỗi lần fade")] float fadeDuration = 0.35f;
 
         public float DeathPanelDelay => deathPanelDelay;
+        public float FadeDuration => fadeDuration;
     }
 }

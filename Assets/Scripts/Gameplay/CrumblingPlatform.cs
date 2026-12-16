@@ -21,6 +21,7 @@ public class CrumblingPlatform : MonoBehaviour
         yield return Tween.Shake(transform, Vector3.up, config.Traps.ShakeAmplitude, config.Traps.CrumbleDelay);
 
         foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+        ThirdPersonCamera.ShakeCurrent();
 
         float velocity = 0f;
         for (float t = 0f; t < FallLifetime; t += Time.deltaTime)

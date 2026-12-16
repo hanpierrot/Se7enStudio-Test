@@ -13,6 +13,17 @@ public class ThirdPersonCamera : MonoBehaviour
     float pitch = 20f;
     float currentDistance;
     bool dragging;
+    float shakeTimer;
+
+    static ThirdPersonCamera current;
+
+    void OnEnable() => current = this;
+
+    /// <summary>Rung camera đang chạy, nếu có.</summary>
+    public static void ShakeCurrent()
+    {
+        if (current != null && current.config != null) current.shakeTimer = current.config.Camera.ShakeDuration;
+    }
 
     void Start()
     {
@@ -55,7 +66,16 @@ public class ThirdPersonCamera : MonoBehaviour
             ? free
             : Mathf.MoveTowards(currentDistance, free, settings.ZoomOutSpeed * Time.deltaTime);
 
-        transform.SetPositionAndRotation(pivot + back * currentDistance, rotation);
+        transform.SetPositionAndRotation(pivot + back * currentDistance + ShakeOffset(settings), rotation);
+    }
+
+    // Rung mạnh lúc đầu rồi tắt dần
+    Vector3 ShakeOffset(GameConfig.CameraSettings settings)
+    {
+        if (shakeTimer <= 0f) return Vector3.zero;
+        float fade = shakeTimer / settings.ShakeDuration;
+        shakeTimer -= Time.deltaTime;
+        return Random.insideUnitSphere * (settings.ShakeStrength * fade);
     }
 
     float FreeDistance(Vector3 pivot, Vector3 direction, GameConfig.CameraSettings settings)

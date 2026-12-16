@@ -59,6 +59,7 @@ public class FallingPlank : MonoBehaviour
             if (HitsPlayer()) player.Die();
             yield return null;
         }
+        ThirdPersonCamera.ShakeCurrent(); // gỗ đập xuống
     }
 
     bool HitsPlayer()
