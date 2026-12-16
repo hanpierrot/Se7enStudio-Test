@@ -18,7 +18,7 @@ public class PlayerInteractor : MonoBehaviour
         body = GetComponent<Collider>();
     }
 
-    void Update() => Current = busy || !player.IsGrounded ? null : FindNearest();
+    void Update() => Current = busy || !player.CanAct || !player.IsGrounded ? null : FindNearest();
 
     public void TryInteract()
     {
@@ -52,7 +52,7 @@ public class PlayerInteractor : MonoBehaviour
 
         // Chờ tay vươn tới rồi vật mới phản ứng
         yield return new WaitForSeconds(settings.EffectDelay);
-        target.Interact(body.bounds.center);
+        if (player.CanAct) target.Interact(body.bounds.center);
 
         yield return new WaitForSeconds(Mathf.Max(0f, settings.LockDuration - settings.EffectDelay));
         busy = false;

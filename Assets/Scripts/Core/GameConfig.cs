@@ -9,11 +9,15 @@ public class GameConfig : ScriptableObject
     [SerializeField] JumpSettings jump = new JumpSettings();
     [SerializeField] CameraSettings camera = new CameraSettings();
     [SerializeField] InteractionSettings interaction = new InteractionSettings();
+    [SerializeField] TrapSettings traps = new TrapSettings();
+    [SerializeField] FlowSettings flow = new FlowSettings();
 
     public MovementSettings Movement => movement;
     public JumpSettings Jump => jump;
     public CameraSettings Camera => camera;
     public InteractionSettings Interaction => interaction;
+    public TrapSettings Traps => traps;
+    public FlowSettings Flow => flow;
 
     [Serializable]
     public class MovementSettings
@@ -78,5 +82,30 @@ public class GameConfig : ScriptableObject
         public float ButtonPressDuration => buttonPressDuration;
         public float PlatformDuration => platformDuration;
         public float PlatformStagger => platformStagger;
+    }
+
+    [Serializable]
+    public class TrapSettings
+    {
+        [SerializeField, Min(0f), Tooltip("Nới vùng phát hiện của thanh gỗ, lớn thì đổ sớm hơn")]
+        float plankTriggerMargin = 1.2f;
+        [SerializeField, Min(0f), Tooltip("Thời gian rung trước khi đổ")] float plankDelay = 0.35f;
+        [SerializeField, Min(0f)] float plankFallDuration = 0.45f;
+        [SerializeField, Min(0f), Tooltip("Thời gian rung trước khi rụng")] float crumbleDelay = 0.2f;
+        [SerializeField, Min(0f)] float shakeAmplitude = 0.05f;
+
+        public float PlankTriggerMargin => plankTriggerMargin;
+        public float PlankDelay => plankDelay;
+        public float PlankFallDuration => plankFallDuration;
+        public float CrumbleDelay => crumbleDelay;
+        public float ShakeAmplitude => shakeAmplitude;
+    }
+
+    [Serializable]
+    public class FlowSettings
+    {
+        [SerializeField, Min(0f), Tooltip("Chờ trước khi hiện bảng khi chết")] float deathPanelDelay = 1.2f;
+
+        public float DeathPanelDelay => deathPanelDelay;
     }
 }

@@ -9,6 +9,7 @@ public class PlayerController : MonoBehaviour
     static readonly int SpeedParam = Animator.StringToHash("Speed");
     static readonly int GroundedParam = Animator.StringToHash("Grounded");
     static readonly int InteractParam = Animator.StringToHash("Interact");
+    static readonly int DieParam = Animator.StringToHash("Die");
 
     [SerializeField, Tooltip("Animator trên model Char9 (object con)")] Animator animator;
     [SerializeField, Tooltip("Để trống sẽ dùng Main Camera")] Transform cameraTransform;
@@ -19,9 +20,41 @@ public class PlayerController : MonoBehaviour
     float coyoteTimer;
     float lockTimer;
     Vector3 lockFacing;
+    bool controlEnabled = true;
+
+    public bool IsAlive { get; private set; } = true;
+    /// <summary>Còn được điều khiển (chưa chết, chưa về đích).</summary>
+    public bool CanAct => controlEnabled;
 
     public bool IsGrounded => coyoteTimer > 0f;
-    bool IsLocked => lockTimer > 0f;
+    bool IsLocked => !controlEnabled || lockTimer > 0f;
+
+    public void Die()
+    {
+        if (!GameManager.Instance.EndGame(GameState.Dead)) return;
+        IsAlive = false;
+        StopControl();
+        if (animator != null) animator.SetTrigger(DieParam);
+    }
+
+    public void Finish()
+    {
+        if (GameManager.Instance.EndGame(GameState.Won)) StopControl();
+    }
+
+    // Vẫn chạy Update để trọng lực tiếp tục kéo xuống
+    void StopControl()
+    {
+        controlEnabled = false;
+        lockFacing = Vector3.zero;
+    }
+
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (!IsAlive || hit.normal.y < 0.5f) return; // chỉ tính khi đạp lên
+        var platform = hit.collider.GetComponentInParent<CrumblingPlatform>();
+        if (platform != null) platform.Step();
+    }
 
     /// <summary>Quay về điểm tương tác, chạy animation và khóa điều khiển trong một lúc.</summary>
     public void PlayInteract(Vector3 lookAt, float duration)
