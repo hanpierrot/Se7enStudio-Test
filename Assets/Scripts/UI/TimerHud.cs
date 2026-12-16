@@ -3,25 +3,13 @@ using UnityEngine.UI;
 
 public class TimerHud : MonoBehaviour
 {
-    private Text label;
+    [SerializeField] private Text label;
 
-    private void Awake()
+    private void Start()
     {
-        var go = new GameObject("TimerText", typeof(Text), typeof(Outline));
-        go.layer = gameObject.layer;
-
-        label = go.GetComponent<Text>();
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = 32;
-        label.color = Color.white;
-        label.raycastTarget = false;
-
-        var rect = label.rectTransform;
-        rect.SetParent(transform, false);
-        rect.SetAsFirstSibling();
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
-        rect.anchoredPosition = new Vector2(30f, -30f);
-        rect.sizeDelta = new Vector2(260f, 50f);
+        if (label != null && GameManager.Instance != null) return;
+        Debug.LogError("TimerHud cần Label và GameManager.", this);
+        enabled = false;
     }
 
     private void Update() => label.text = RunTimer.Format(GameManager.Instance.Timer.Elapsed);
