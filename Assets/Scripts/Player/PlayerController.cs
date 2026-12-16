@@ -8,6 +8,7 @@ public class PlayerController : MonoBehaviour
 
     static readonly int SpeedParam = Animator.StringToHash("Speed");
     static readonly int GroundedParam = Animator.StringToHash("Grounded");
+    static readonly int InteractParam = Animator.StringToHash("Interact");
 
     [SerializeField, Tooltip("Animator trên model Char9 (object con)")] Animator animator;
     [SerializeField, Tooltip("Để trống sẽ dùng Main Camera")] Transform cameraTransform;
@@ -16,6 +17,19 @@ public class PlayerController : MonoBehaviour
     GameConfig config;
     float verticalVelocity;
     float coyoteTimer;
+    float lockTimer;
+    Vector3 lockFacing;
+
+    public bool IsGrounded => coyoteTimer > 0f;
+    bool IsLocked => lockTimer > 0f;
+
+    /// <summary>Quay về điểm tương tác, chạy animation và khóa điều khiển trong một lúc.</summary>
+    public void PlayInteract(Vector3 lookAt, float duration)
+    {
+        lockTimer = duration;
+        lockFacing = Vector3.ProjectOnPlane(lookAt - transform.position, Vector3.up).normalized;
+        if (animator != null) animator.SetTrigger(InteractParam);
+    }
 
     void Awake()
     {
@@ -36,8 +50,9 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        Vector3 direction = ReadMoveDirection();
-        Turn(direction);
+        lockTimer -= Time.deltaTime;
+        Vector3 direction = IsLocked ? Vector3.zero : ReadMoveDirection();
+        Turn(IsLocked ? lockFacing : direction);
         UpdateVerticalVelocity();
 
         Vector3 velocity = direction * config.Movement.RunSpeed + Vector3.up * verticalVelocity;
@@ -82,7 +97,7 @@ public class PlayerController : MonoBehaviour
             coyoteTimer -= Time.deltaTime;
         }
 
-        if (coyoteTimer > 0f && Input.GetButtonDown("Jump"))
+        if (!IsLocked && coyoteTimer > 0f && Input.GetButtonDown("Jump"))
         {
             verticalVelocity = Mathf.Sqrt(-2f * jump.Gravity * jump.Height);
             coyoteTimer = 0f;
