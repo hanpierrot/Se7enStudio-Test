@@ -2,14 +2,13 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>Icon tương tác bám theo vật trên màn hình. Gắn trên Canvas (Screen Space - Overlay).</summary>
 public class InteractionPromptUI : MonoBehaviour
 {
-    [SerializeField] PlayerInteractor interactor;
-    [SerializeField, Tooltip("Nút icon, là con của Canvas")] Button button;
-    [SerializeField, Tooltip("Khoảng cách tối thiểu tới mép màn hình (pixel)")] float screenMargin = 60f;
+    [SerializeField] private PlayerInteractor interactor;
+    [SerializeField, Tooltip("Nút icon, là con của Canvas")] private Button button;
+    [SerializeField, Tooltip("Khoảng cách tối thiểu tới mép màn hình (pixel)")] private float screenMargin = 60f;
 
-    void Awake()
+    private void Awake()
     {
         if (interactor == null || button == null)
         {
@@ -21,7 +20,7 @@ public class InteractionPromptUI : MonoBehaviour
         button.gameObject.SetActive(false);
     }
 
-    void LateUpdate()
+    private void LateUpdate()
     {
         var target = interactor.Current;
         var view = Camera.main;
@@ -29,7 +28,7 @@ public class InteractionPromptUI : MonoBehaviour
             ? view.WorldToScreenPoint(target.PromptPosition)
             : Vector3.zero;
 
-        bool visible = point.z > 0f; // z <= 0: không có vật hoặc vật ở sau camera
+        bool visible = point.z > 0f;
         button.gameObject.SetActive(visible);
         if (!visible) return;
 
@@ -39,9 +38,8 @@ public class InteractionPromptUI : MonoBehaviour
         button.transform.position = point;
     }
 
-    void OnClick()
+    private void OnClick()
     {
-        // Bỏ chọn, nếu không phím Space sẽ "bấm" lại nút này
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         interactor.TryInteract();
     }

@@ -3,14 +3,13 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Lớp phủ đen toàn màn hình, tự tạo lúc chạy. GameManager gắn component này.</summary>
 public class ScreenFader : MonoBehaviour
 {
-    const float MaxStep = 0.05f; // frame đầu sau khi load thường rất dài, không để fade bị nhảy cóc
+    private const float MaxStep = 0.05f;
 
-    CanvasGroup group;
+    private CanvasGroup group;
 
-    void Awake()
+    private void Awake()
     {
         var overlay = new GameObject("ScreenFader",
             typeof(Canvas), typeof(GraphicRaycaster), typeof(CanvasGroup));
@@ -18,7 +17,7 @@ public class ScreenFader : MonoBehaviour
 
         var canvas = overlay.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 1000; // trên mọi UI khác
+        canvas.sortingOrder = 1000;
 
         var image = new GameObject("Black", typeof(Image)).GetComponent<Image>();
         image.color = Color.black;
@@ -36,13 +35,13 @@ public class ScreenFader : MonoBehaviour
 
     public void FadeOut(float duration, Action done) => Run(1f, duration, done);
 
-    void Run(float target, float duration, Action done)
+    private void Run(float target, float duration, Action done)
     {
         StopAllCoroutines();
         StartCoroutine(Fade(target, duration, done));
     }
 
-    IEnumerator Fade(float target, float duration, Action done)
+    private IEnumerator Fade(float target, float duration, Action done)
     {
         float start = group.alpha;
         for (float t = 0f; t < duration; t += Mathf.Min(Time.unscaledDeltaTime, MaxStep))
@@ -54,8 +53,7 @@ public class ScreenFader : MonoBehaviour
         done?.Invoke();
     }
 
-    // Chỉ chặn chuột khi lớp phủ còn nhìn thấy
-    void SetAlpha(float alpha)
+    private void SetAlpha(float alpha)
     {
         group.alpha = alpha;
         group.blocksRaycasts = alpha > 0.01f;

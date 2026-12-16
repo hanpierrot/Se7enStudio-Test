@@ -1,15 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Vật thể tương tác được, dùng một lần.</summary>
 public abstract class Interactable : MonoBehaviour
 {
-    static readonly List<Interactable> active = new List<Interactable>();
+    private static readonly List<Interactable> active = new List<Interactable>();
     public static IReadOnlyList<Interactable> Active => active;
 
-    [SerializeField, Tooltip("Dời icon so với tâm vật thể (world)")] Vector3 promptOffset;
+    [SerializeField, Tooltip("Dời icon so với tâm vật thể (world)")] private Vector3 promptOffset;
 
-    Bounds bounds;
+    private Bounds bounds;
 
     public bool IsUsed { get; private set; }
     public Vector3 Center => bounds.center;
@@ -17,7 +16,6 @@ public abstract class Interactable : MonoBehaviour
 
     protected virtual void Awake()
     {
-        // Lấy theo khung bao của mesh vì pivot của nhiều mesh nằm ở gốc tọa độ
         var renderers = GetComponentsInChildren<Renderer>();
         bounds = renderers.Length > 0 ? renderers[0].bounds : new Bounds(transform.position, Vector3.zero);
         for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);

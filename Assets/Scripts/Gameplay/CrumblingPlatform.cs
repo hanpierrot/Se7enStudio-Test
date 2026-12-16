@@ -1,12 +1,11 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>Bị đạp lên thì rung rồi rụng xuống.</summary>
 public class CrumblingPlatform : MonoBehaviour
 {
-    const float FallLifetime = 1.5f; // đủ để rơi khuất xuống đáy
+    private const float FallLifetime = 1.5f;
 
-    bool triggered;
+    private bool triggered;
 
     public void Step()
     {
@@ -15,7 +14,7 @@ public class CrumblingPlatform : MonoBehaviour
         StartCoroutine(Crumble());
     }
 
-    IEnumerator Crumble()
+    private IEnumerator Crumble()
     {
         var config = GameManager.Instance.Config;
         yield return Tween.Shake(transform, Vector3.up, config.Traps.ShakeAmplitude, config.Traps.CrumbleDelay);

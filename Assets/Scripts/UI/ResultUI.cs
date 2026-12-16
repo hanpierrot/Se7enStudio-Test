@@ -2,7 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Hiện thông báo thắng/thua. Gắn trên Canvas.</summary>
 public class ResultUI : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
@@ -18,7 +17,7 @@ public class ResultUI : MonoBehaviour
     private ResetButton resetButton;
     private Text record;
 
-    void Start()
+    private void Start()
     {
         if (panel == null || message == null || GameManager.Instance == null)
         {
@@ -32,20 +31,19 @@ public class ResultUI : MonoBehaviour
         gameObject.AddComponent<TimerHud>();
     }
 
-    void OnDestroy()
+    private void OnDestroy()
     {
         if (GameManager.Instance != null) GameManager.Instance.StateChanged -= OnStateChanged;
     }
 
-    void OnStateChanged(GameState state)
+    private void OnStateChanged(GameState state)
     {
         if (resetButton != null) resetButton.Hide();
         StartCoroutine(Show(state));
     }
 
-    IEnumerator Show(GameState state)
+    private IEnumerator Show(GameState state)
     {
-        // Khi chết, chờ animation ngã xong
         if (state == GameState.Dead)
             yield return new WaitForSeconds(GameManager.Instance.Config.Flow.DeathPanelDelay);
 
@@ -58,8 +56,7 @@ public class ResultUI : MonoBehaviour
         yield return FadeInPanel();
     }
 
-    // Phần kỷ lục giữ kiểu chữ của Text gốc, tiêu đề thì phóng to
-    void CreateTexts()
+    private void CreateTexts()
     {
         record = Instantiate(message, message.transform.parent);
         record.name = "RecordText";
@@ -69,7 +66,7 @@ public class ResultUI : MonoBehaviour
         Place(message, titlePosition, titleFontSize * 1.5f);
     }
 
-    static void Place(Text text, Vector2 position, float height)
+    private static void Place(Text text, Vector2 position, float height)
     {
         text.alignment = TextAnchor.MiddleCenter;
         text.verticalOverflow = VerticalWrapMode.Overflow;
@@ -80,7 +77,7 @@ public class ResultUI : MonoBehaviour
         rect.sizeDelta = new Vector2(600f, height);
     }
 
-    static string RecordMessage()
+    private static string RecordMessage()
     {
         var timer = GameManager.Instance.Timer;
         string text = $"Time: {RunTimer.Format(timer.Elapsed)}" +
@@ -88,7 +85,7 @@ public class ResultUI : MonoBehaviour
         return timer.IsNewRecord ? text + "\nNew Record!" : text;
     }
 
-    IEnumerator FadeInPanel()
+    private IEnumerator FadeInPanel()
     {
         if (!panel.TryGetComponent(out CanvasGroup group)) group = panel.AddComponent<CanvasGroup>();
 
