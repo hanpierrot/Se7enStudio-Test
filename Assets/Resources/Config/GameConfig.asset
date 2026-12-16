@@ -27,3 +27,23 @@ MonoBehaviour:
     maxPitch: 60
     collisionRadius: 0.25
     zoomOutSpeed: 8
+    shakeStrength: 0.15
+    shakeDuration: 0.3
+  interaction:
+    range: 1.2
+    lockDuration: 0.8
+    effectDelay: 0.35
+    doorAngle: 90
+    doorDuration: 0.6
+    buttonPressDuration: 0.15
+    platformDuration: 0.6
+    platformStagger: 0.25
+  traps:
+    plankTriggerMargin: 1.2
+    plankDelay: 0.35
+    plankFallDuration: 0.45
+    crumbleDelay: 0.2
+    shakeAmplitude: 0.05
+  flow:
+    deathPanelDelay: 1.2
+    fadeDuration: 0.35

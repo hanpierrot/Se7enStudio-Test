@@ -8,6 +8,7 @@ public enum GameState { Playing, Dead, Won }
 public class GameManager : MonoBehaviour
 {
     [SerializeField] private GameConfig config;
+    [SerializeField] private ScreenFader fader;
 
     public static GameManager Instance { get; private set; }
     public GameConfig Config => config;
@@ -16,7 +17,6 @@ public class GameManager : MonoBehaviour
 
     public RunTimer Timer { get; private set; }
 
-    private ScreenFader fader;
     private bool reloading;
     private float FadeDuration => config != null ? config.Flow.FadeDuration : 0f;
 
@@ -32,8 +32,11 @@ public class GameManager : MonoBehaviour
     {
         if (reloading) return;
         reloading = true;
-        fader.FadeOut(FadeDuration, () => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
+        if (fader != null) fader.FadeOut(FadeDuration, LoadActiveScene);
+        else LoadActiveScene();
     }
+
+    private static void LoadActiveScene() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
     private void Awake()
     {
@@ -46,11 +49,14 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
         if (config == null) Debug.LogError("GameManager chưa được gán GameConfig.", this);
-        fader = gameObject.AddComponent<ScreenFader>();
         Timer = gameObject.AddComponent<RunTimer>();
     }
 
-    private void Start() => fader.FadeIn(FadeDuration);
+    private void Start()
+    {
+        if (fader != null) fader.FadeIn(FadeDuration);
+        else Debug.LogError("GameManager chưa được gán ScreenFader.", this);
+    }
 
     private void OnDestroy()
     {
