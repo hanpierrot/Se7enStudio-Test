@@ -4,18 +4,22 @@ using UnityEngine.SceneManagement;
 
 public enum GameState { Playing, Dead, Won }
 
-/// <summary>Điểm truy cập chung. Sống theo scene, load lại scene là khởi tạo lại.</summary>
 [DefaultExecutionOrder(-100)]
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] GameConfig config;
+    [SerializeField] private GameConfig config;
 
     public static GameManager Instance { get; private set; }
     public GameConfig Config => config;
     public GameState State { get; private set; } = GameState.Playing;
     public event Action<GameState> StateChanged;
 
-    /// <summary>Kết thúc ván. Chỉ lần đầu có hiệu lực.</summary>
+    public RunTimer Timer { get; private set; }
+
+    private ScreenFader fader;
+    private bool reloading;
+    private float FadeDuration => config != null ? config.Flow.FadeDuration : 0f;
+
     public bool EndGame(GameState result)
     {
         if (State != GameState.Playing) return false;
@@ -24,9 +28,14 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
-    public void ReloadScene() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    public void ReloadScene()
+    {
+        if (reloading) return;
+        reloading = true;
+        fader.FadeOut(FadeDuration, () => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
+    }
 
-    void Awake()
+    private void Awake()
     {
         if (Instance != null && Instance != this)
         {
@@ -37,9 +46,13 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
         if (config == null) Debug.LogError("GameManager chưa được gán GameConfig.", this);
+        fader = gameObject.AddComponent<ScreenFader>();
+        Timer = gameObject.AddComponent<RunTimer>();
     }
 
-    void OnDestroy()
+    private void Start() => fader.FadeIn(FadeDuration);
+
+    private void OnDestroy()
     {
         if (Instance == this) Instance = null;
     }

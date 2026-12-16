@@ -5,35 +5,28 @@ using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-/// <summary>
-/// Tạo 5 clip (Idle, Run, Jump, Interact, Death) và Animator Controller cho Char9.
-/// Chạy lại bằng menu Tools > Char9 > Build Animations.
-/// </summary>
 public static class Char9AnimationBuilder
 {
-    const string ModelPath = "Assets/GraphicAssets/Char9.fbx";
-    const string OutDir = "Assets/Animations/Char9";
-    const string PreviewDir = "Logs/AnimPreview";
-    const float Fps = 30f;
+    private const string ModelPath = "Assets/GraphicAssets/Char9.fbx";
+    private const string OutDir = "Assets/Animations/Char9";
+    private const string PreviewDir = "Logs/AnimPreview";
+    private const float Fps = 30f;
 
-    /// <summary>Tư thế tại một thời điểm, tính theo trục của nhân vật (độ).</summary>
-    class Pose
+    private class Pose
     {
         public readonly Dictionary<string, Quaternion> Bones = new Dictionary<string, Quaternion>();
         public Vector3 BodyOffset;
-        public float BodyPitch; // dương = ngả ra trước
+        public float BodyPitch;
     }
 
-    class Rig
+    private class Rig
     {
         public Vector3 Up, Forward, Right;
         public float Height;
         public Transform Armature;
         public readonly Dictionary<string, Transform> Bones = new Dictionary<string, Transform>();
 
-        // Đưa chi ra trước
         public Quaternion Swing(float deg) => Quaternion.AngleAxis(-deg, Right);
-        // Dang chi ra ngoài thân
         public Quaternion Raise(string bone, float deg)
         {
             float side = Mathf.Sign(Vector3.Dot(Bones[bone].position - Armature.position, Right));
@@ -41,7 +34,7 @@ public static class Char9AnimationBuilder
         }
     }
 
-    static readonly string[] Animated =
+    private static readonly string[] Animated =
     {
         "spine", "spine.001", "spine.003", "spine.006",
         "upper_arm.L", "upper_arm.R", "forearm.L", "forearm.R",
@@ -84,7 +77,7 @@ public static class Char9AnimationBuilder
         }
     }
 
-    static Rig ReadRig(GameObject root)
+    private static Rig ReadRig(GameObject root)
     {
         var rig = new Rig();
         foreach (var t in root.GetComponentsInChildren<Transform>())
@@ -102,9 +95,7 @@ public static class Char9AnimationBuilder
         return rig;
     }
 
-    // ---------- Các chuyển động (p = tiến độ 0..1) ----------
-
-    static void Idle(Rig r, float p, Pose pose)
+    private static void Idle(Rig r, float p, Pose pose)
     {
         float breathe = Mathf.Sin(p * Mathf.PI * 2f);
         pose.Bones["spine.003"] = r.Swing(-1.5f * breathe);
@@ -113,7 +104,7 @@ public static class Char9AnimationBuilder
             pose.Bones["upper_arm." + s] = r.Raise("upper_arm." + s, -12f + 3f * breathe);
     }
 
-    static void Run(Rig r, float p, Pose pose)
+    private static void Run(Rig r, float p, Pose pose)
     {
         float a = p * Mathf.PI * 2f;
         pose.BodyPitch = 8f;
@@ -124,7 +115,6 @@ public static class Char9AnimationBuilder
             float phase = a + i * Mathf.PI;
             float leg = Mathf.Sin(phase);
             pose.Bones["thigh." + s] = r.Swing(48f * leg);
-            // Gập gối khi chân đang đưa ra trước
             pose.Bones["shin." + s] = r.Swing(-15f - 55f * Mathf.Max(0f, Mathf.Cos(phase)));
             pose.Bones["upper_arm." + s] = r.Swing(-50f * leg) * r.Raise("upper_arm." + s, -10f);
             pose.Bones["forearm." + s] = r.Swing(45f);
@@ -132,7 +122,7 @@ public static class Char9AnimationBuilder
         pose.Bones["spine.003"] = Quaternion.AngleAxis(7f * Mathf.Sin(a), r.Up);
     }
 
-    static void Jump(Rig r, float p, Pose pose)
+    private static void Jump(Rig r, float p, Pose pose)
     {
         float k = Mathf.SmoothStep(0f, 1f, p * 2.5f);
         foreach (var s in new[] { "L", "R" })
@@ -145,7 +135,7 @@ public static class Char9AnimationBuilder
         }
     }
 
-    static void Interact(Rig r, float p, Pose pose)
+    private static void Interact(Rig r, float p, Pose pose)
     {
         float reach = Mathf.SmoothStep(0f, 1f, p / 0.35f) * (1f - Mathf.SmoothStep(0f, 1f, (p - 0.65f) / 0.35f));
         float push = Mathf.Sin(Mathf.Clamp01((p - 0.35f) / 0.3f) * Mathf.PI);
@@ -155,10 +145,10 @@ public static class Char9AnimationBuilder
         pose.Bones["upper_arm.L"] = r.Raise("upper_arm.L", -12f);
     }
 
-    static void Death(Rig r, float p, Pose pose)
+    private static void Death(Rig r, float p, Pose pose)
     {
         float fall = Mathf.Clamp01(p / 0.6f);
-        fall *= fall; // đổ nhanh dần
+        fall *= fall;
         float bounce = p > 0.6f ? Mathf.Sin(Mathf.Clamp01((p - 0.6f) / 0.25f) * Mathf.PI) : 0f;
         pose.BodyPitch = -90f * fall + 6f * bounce;
         pose.BodyOffset = r.Up * (0.1f * r.Height * fall);
@@ -170,9 +160,7 @@ public static class Char9AnimationBuilder
         pose.Bones["spine.006"] = r.Swing(-12f * bounce);
     }
 
-    // ---------- Ghi clip ----------
-
-    static AnimationClip Bake(Rig rig, Transform root, string name, float length, bool loop,
+    private static AnimationClip Bake(Rig rig, Transform root, string name, float length, bool loop,
         System.Action<Rig, float, Pose> motion)
     {
         int frames = Mathf.RoundToInt(length * Fps);
@@ -193,7 +181,7 @@ public static class Char9AnimationBuilder
             {
                 var bone = rig.Bones[n];
                 var delta = pose.Bones.TryGetValue(n, out var d) ? d : Quaternion.identity;
-                var parent = bone.parent.rotation; // tư thế gốc, không bị sửa khi bake
+                var parent = bone.parent.rotation;
                 AddKey(rot[bone], t, Quaternion.Inverse(parent) * delta * parent * bone.localRotation);
             }
 
@@ -217,7 +205,7 @@ public static class Char9AnimationBuilder
         var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
         if (existing != null)
         {
-            EditorUtility.CopySerialized(clip, existing); // giữ nguyên GUID
+            EditorUtility.CopySerialized(clip, existing);
             existing.name = name;
             return existing;
         }
@@ -226,28 +214,26 @@ public static class Char9AnimationBuilder
         return clip;
     }
 
-    static AnimationCurve[] NewCurves(int count)
+    private static AnimationCurve[] NewCurves(int count)
     {
         var curves = new AnimationCurve[count];
         for (int i = 0; i < count; i++) curves[i] = new AnimationCurve();
         return curves;
     }
 
-    static void AddKey(AnimationCurve[] c, float t, Quaternion q)
+    private static void AddKey(AnimationCurve[] c, float t, Quaternion q)
     {
         for (int i = 0; i < 4; i++) c[i].AddKey(t, q[i]);
     }
 
-    static void SetCurves(AnimationClip clip, string path, string property, AnimationCurve[] curves)
+    private static void SetCurves(AnimationClip clip, string path, string property, AnimationCurve[] curves)
     {
         const string axes = "xyzw";
         for (int i = 0; i < curves.Length; i++)
             clip.SetCurve(path, typeof(Transform), $"{property}.{axes[i]}", curves[i]);
     }
 
-    // ---------- Animator ----------
-
-    static void BuildController(AnimationClip[] clips)
+    private static void BuildController(AnimationClip[] clips)
     {
         string path = OutDir + "/Char9.controller";
         if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null) return;
@@ -286,7 +272,7 @@ public static class Char9AnimationBuilder
         die.AddCondition(AnimatorConditionMode.If, 0f, "Die");
     }
 
-    static AnimatorStateTransition Link(AnimatorState from, AnimatorState to, float duration)
+    private static AnimatorStateTransition Link(AnimatorState from, AnimatorState to, float duration)
     {
         var t = from.AddTransition(to);
         t.hasExitTime = false;
@@ -294,9 +280,7 @@ public static class Char9AnimationBuilder
         return t;
     }
 
-    // ---------- Ảnh xem trước: mỗi hàng 1 clip, 4 thời điểm ----------
-
-    static void RenderPreview(GameObject model, AnimationClip[] clips, Rig rig)
+    private static void RenderPreview(GameObject model, AnimationClip[] clips, Rig rig)
     {
         var scene = EditorSceneManager.NewPreviewScene();
         var rt = new RenderTexture(1200, 1500, 24);
@@ -319,7 +303,6 @@ public static class Char9AnimationBuilder
             float cell = rig.Height * 1.4f;
             float[] times = { 0f, 0.25f, 0.6f, 1f };
 
-            // Hai góc nhìn: chéo trước và ngang hông
             var views = new (string file, Vector3 dir)[]
             {
                 ("front", (rig.Forward + rig.Right * 0.5f).normalized),
