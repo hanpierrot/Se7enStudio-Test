@@ -8,10 +8,12 @@ public class GameConfig : ScriptableObject
     [SerializeField] MovementSettings movement = new MovementSettings();
     [SerializeField] JumpSettings jump = new JumpSettings();
     [SerializeField] CameraSettings camera = new CameraSettings();
+    [SerializeField] InteractionSettings interaction = new InteractionSettings();
 
     public MovementSettings Movement => movement;
     public JumpSettings Jump => jump;
     public CameraSettings Camera => camera;
+    public InteractionSettings Interaction => interaction;
 
     [Serializable]
     public class MovementSettings
@@ -54,5 +56,27 @@ public class GameConfig : ScriptableObject
         public float MaxPitch => maxPitch;
         public float CollisionRadius => collisionRadius;
         public float ZoomOutSpeed => zoomOutSpeed;
+    }
+
+    [Serializable]
+    public class InteractionSettings
+    {
+        [SerializeField, Min(0f), Tooltip("Tính từ tâm thân người đến khung bao vật thể")] float range = 1.2f;
+        [SerializeField, Min(0f), Tooltip("Thời gian khóa điều khiển khi tương tác")] float lockDuration = 0.8f;
+        [SerializeField, Min(0f), Tooltip("Vật phản ứng sau khoảng này")] float effectDelay = 0.35f;
+        [SerializeField, Range(0f, 120f)] float doorAngle = 90f;
+        [SerializeField, Min(0f)] float doorDuration = 0.6f;
+        [SerializeField, Min(0f)] float buttonPressDuration = 0.15f;
+        [SerializeField, Min(0f)] float platformDuration = 0.6f;
+        [SerializeField, Min(0f), Tooltip("Khoảng cách thời gian giữa các platform")] float platformStagger = 0.25f;
+
+        public float Range => range;
+        public float LockDuration => lockDuration;
+        public float EffectDelay => effectDelay;
+        public float DoorAngle => doorAngle;
+        public float DoorDuration => doorDuration;
+        public float ButtonPressDuration => buttonPressDuration;
+        public float PlatformDuration => platformDuration;
+        public float PlatformStagger => platformStagger;
     }
 }
